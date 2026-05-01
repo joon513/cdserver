@@ -1,0 +1,51 @@
+TITLE: WRITE A LEX PROGRAM TO RECOGNIZE VALID ARITHMETIC EXPRESSIONS. IDENTIFIERS IN THE EXPRESSION COULD BE ONLY INTEGERS AND OPERATORS COULD BE + AND *. COUNT THE IDENTIFIERS AND OPERATORS PRESENT AND PRINT THEM SEPARATELY.
+
+PROGRAM:
+
+/* ex3.l */
+%{
+#include <stdio.h>
+int id_count = 0;
+int op_count = 0;
+%}
+
+%%
+
+[0-9]+          { id_count++; printf("Identifier: %s\n", yytext); }
+[+*]            { op_count++; printf("Operator  : %s\n", yytext); }
+[ \t\n]         { /* skip whitespace */ }
+.               { printf("Invalid character: %s\n", yytext); }
+
+%%
+
+int yywrap() { return 1; }
+
+int main() {
+    printf("Enter arithmetic expression (integers with + and *):\n");
+    yylex();
+    printf("\nTotal Identifiers (integers): %d\n", id_count);
+    printf("Total Operators (+, *)      : %d\n", op_count);
+    return 0;
+}
+
+/* Compile:
+   flex ex3.l
+   gcc lex.yy.c -o ex3 -lfl
+   ./ex3
+*/
+
+OUTPUT:
+
+Enter arithmetic expression (integers with + and *):
+3 + 5 * 2 + 8
+
+Identifier: 3
+Operator  : +
+Identifier: 5
+Operator  : *
+Identifier: 2
+Operator  : +
+Identifier: 8
+
+Total Identifiers (integers): 4
+Total Operators (+, *)      : 3

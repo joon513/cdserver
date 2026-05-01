@@ -1,0 +1,90 @@
+TITLE: DEVELOP A C PROGRAM TO ANALYSER A GIVEN C CODE SNIPPET AND RECOGNIZE DIFFERENT TOKENS, INCLUDING KEYWORD, IDENTIFIERS, OPERATOR, DELIMITER AND SPECIAL SYMBOLS
+
+PROGRAM:
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+char *keywords[] = {"int","float","char","double","if","else","while","for",
+                    "return","void","main","include","printf","scanf", NULL};
+
+int isKeyword(char *token) {
+    for (int i = 0; keywords[i] != NULL; i++)
+        if (strcmp(token, keywords[i]) == 0) return 1;
+    return 0;
+}
+
+int isOperator(char ch) {
+    return (ch=='+' || ch=='-' || ch=='*' || ch=='/' ||
+            ch=='=' || ch=='<' || ch=='>' || ch=='!' || ch=='&' || ch=='|');
+}
+
+int isDelimiter(char ch) {
+    return (ch=='{' || ch=='}' || ch=='(' || ch==')' ||
+            ch=='[' || ch==']' || ch==';' || ch==',' || ch=='.');
+}
+
+int main() {
+    char code[] = "int main() { int a = 5; float b = 3.14; if(a > 0) return 0; }";
+    char token[50];
+    int i = 0, j = 0;
+
+    printf("Input: %s\n\n", code);
+
+    while (code[i] != '\0') {
+        if (isspace(code[i])) { i++; continue; }
+
+        if (isalpha(code[i]) || code[i] == '_') {
+            j = 0;
+            while (isalnum(code[i]) || code[i] == '_')
+                token[j++] = code[i++];
+            token[j] = '\0';
+            if (isKeyword(token)) printf("Keyword    : %s\n", token);
+            else                  printf("Identifier : %s\n", token);
+        } else if (isdigit(code[i]) || (code[i]=='.' && isdigit(code[i+1]))) {
+            j = 0;
+            while (isdigit(code[i]) || code[i] == '.')
+                token[j++] = code[i++];
+            token[j] = '\0';
+            printf("Number     : %s\n", token);
+        } else if (isOperator(code[i])) {
+            printf("Operator   : %c\n", code[i++]);
+        } else if (isDelimiter(code[i])) {
+            printf("Delimiter  : %c\n", code[i++]);
+        } else {
+            printf("Special    : %c\n", code[i++]);
+        }
+    }
+    return 0;
+}
+
+OUTPUT:
+
+Input: int main() { int a = 5; float b = 3.14; if(a > 0) return 0; }
+
+Keyword    : int
+Keyword    : main
+Delimiter  : (
+Delimiter  : )
+Delimiter  : {
+Keyword    : int
+Identifier : a
+Operator   : =
+Number     : 5
+Delimiter  : ;
+Keyword    : float
+Identifier : b
+Operator   : =
+Number     : 3.14
+Delimiter  : ;
+Keyword    : if
+Delimiter  : (
+Identifier : a
+Operator   : >
+Number     : 0
+Delimiter  : )
+Keyword    : return
+Number     : 0
+Delimiter  : ;
+Delimiter  : }

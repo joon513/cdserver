@@ -1,0 +1,91 @@
+TITLE: WRITE A RECURSIVE DESCENT PARSER FOR THE CFG LANGUAGE AND IMPLEMENT IT USING LLVM.
+
+PROGRAM:
+
+/* Recursive Descent Parser + LLVM IR generation
+   Grammar:
+     expr   -> term { ('+' | '-') term }
+     term   -> factor { ('*' | '/') factor }
+     factor -> NUMBER | '(' expr ')'
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+char *src;
+int pos = 0;
+
+void skipSpaces() { while (src[pos] == ' ') pos++; }
+
+int parseExpr();
+
+int parseFactor() {
+    skipSpaces();
+    if (src[pos] == '(') {
+        pos++;
+        int val = parseExpr();
+        pos++;
+        return val;
+    }
+    int val = 0;
+    while (isdigit(src[pos])) val = val * 10 + (src[pos++] - '0');
+    return val;
+}
+
+int parseTerm() {
+    int val = parseFactor();
+    skipSpaces();
+    while (src[pos] == '*' || src[pos] == '/') {
+        char op = src[pos++];
+        int rhs = parseFactor();
+        val = (op == '*') ? val * rhs : val / rhs;
+        skipSpaces();
+    }
+    return val;
+}
+
+int parseExpr() {
+    int val = parseTerm();
+    skipSpaces();
+    while (src[pos] == '+' || src[pos] == '-') {
+        char op = src[pos++];
+        int rhs = parseTerm();
+        val = (op == '+') ? val + rhs : val - rhs;
+        skipSpaces();
+    }
+    return val;
+}
+
+void emitLLVM(int result) {
+    printf("\n; LLVM IR\n");
+    printf("define i32 @main() {\n");
+    printf("entry:\n");
+    printf("  %%result = add i32 0, %d\n", result);
+    printf("  ret i32 %%result\n");
+    printf("}\n");
+}
+
+int main() {
+    char input[256];
+    printf("Enter expression: ");
+    fgets(input, sizeof(input), stdin);
+    src = input;
+    pos = 0;
+    int result = parseExpr();
+    printf("Parsed Result: %d\n", result);
+    emitLLVM(result);
+    return 0;
+}
+
+OUTPUT:
+
+Enter expression: 3 + 5 * (2 + 1)
+Parsed Result: 18
+
+; LLVM IR
+define i32 @main() {
+entry:
+  %result = add i32 0, 18
+  ret i32 %result
+}

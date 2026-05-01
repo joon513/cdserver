@@ -1,0 +1,99 @@
+TITLE: DEVELOP A SIMPLE C PROGRAM TO DEMONSTRATE A BASIC STRING OPERATIONS
+
+PROGRAM:
+
+#include <stdio.h>
+
+int strLength(char s[]) {
+    int i = 0;
+    while (s[i] != '\0') i++;
+    return i;
+}
+
+void strCopy(char dest[], char src[]) {
+    int i = 0;
+    while (src[i] != '\0') { dest[i] = src[i]; i++; }
+    dest[i] = '\0';
+}
+
+void strReverse(char s[]) {
+    int n = strLength(s);
+    for (int i = 0; i < n / 2; i++) {
+        char t = s[i]; s[i] = s[n-1-i]; s[n-1-i] = t;
+    }
+}
+
+void countVowelConsonant(char s[]) {
+    int v = 0, c = 0;
+    for (int i = 0; s[i]; i++) {
+        char ch = s[i];
+        if ((ch>='a'&&ch<='z')||(ch>='A'&&ch<='Z')) {
+            char l = (ch>='A'&&ch<='Z') ? ch+32 : ch;
+            if (l=='a'||l=='e'||l=='i'||l=='o'||l=='u') v++; else c++;
+        }
+    }
+    printf("Vowels: %d, Consonants: %d\n", v, c);
+}
+
+void charFrequency(char s[]) {
+    int freq[256] = {0};
+    for (int i = 0; s[i]; i++) freq[(unsigned char)s[i]]++;
+    printf("Character Frequencies:\n");
+    for (int i = 0; i < 256; i++)
+        if (freq[i] > 0) printf("  '%c': %d\n", i, freq[i]);
+}
+
+void removeSpaces(char s[], char res[]) {
+    int j = 0;
+    for (int i = 0; s[i]; i++)
+        if (s[i] != ' ') res[j++] = s[i];
+    res[j] = '\0';
+}
+
+void countTypes(char s[]) {
+    int d = 0, a = 0, sp = 0;
+    for (int i = 0; s[i]; i++) {
+        if (s[i]>='0' && s[i]<='9') d++;
+        else if ((s[i]>='a'&&s[i]<='z')||(s[i]>='A'&&s[i]<='Z')) a++;
+        else sp++;
+    }
+    printf("Digits: %d, Alphabets: %d, Special: %d\n", d, a, sp);
+}
+
+int main() {
+    char s[] = "Hello World 123!";
+    char copy[50], result[50];
+
+    printf("Original: %s\n", s);
+    printf("Length: %d\n", strLength(s));
+
+    strCopy(copy, s);
+    printf("Copy: %s\n", copy);
+
+    char rev[] = "Hello";
+    strReverse(rev);
+    printf("Reverse of Hello: %s\n", rev);
+
+    countVowelConsonant(s);
+    charFrequency("hello");
+    removeSpaces(s, result);
+    printf("Without spaces: %s\n", result);
+    countTypes(s);
+
+    return 0;
+}
+
+OUTPUT:
+
+Original: Hello World 123!
+Length: 16
+Copy: Hello World 123!
+Reverse of Hello: olleH
+Vowels: 3, Consonants: 7
+Character Frequencies:
+  'e': 1
+  'h': 1
+  'l': 3
+  'o': 1
+Without spaces: HelloWorld123!
+Digits: 3, Alphabets: 10, Special: 3

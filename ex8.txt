@@ -1,0 +1,118 @@
+TITLE: CONVERT THE BNF RULES INTO YACC FORM AND WRITE CODE TO GENERATE ABSTRACT SYNTAX TREES.
+
+PROGRAM:
+
+/* ex8.l */
+%{
+#include "y.tab.h"
+#include <stdlib.h>
+#include <string.h>
+%}
+
+%%
+[0-9]+          { yylval.ival = atoi(yytext); return NUM; }
+[a-zA-Z]+       { yylval.sval = strdup(yytext); return ID; }
+[ \t\n]         { }
+"+"             { return PLUS; }
+"-"             { return MINUS; }
+"*"             { return MULT; }
+"/"             { return DIV; }
+"("             { return LPAREN; }
+")"             { return RPAREN; }
+%%
+int yywrap() { return 1; }
+
+
+/* ex8.y */
+%{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+void yyerror(const char *s);
+int yylex();
+
+typedef struct Node {
+    char op;
+    char *val;
+    struct Node *left;
+    struct Node *right;
+} Node;
+
+Node *newNum(int v) {
+    Node *n = malloc(sizeof(Node));
+    n->val = malloc(20); sprintf(n->val, "%d", v);
+    n->op = 0; n->left = n->right = NULL;
+    return n;
+}
+Node *newId(char *s) {
+    Node *n = malloc(sizeof(Node));
+    n->val = strdup(s); n->op = 0;
+    n->left = n->right = NULL;
+    return n;
+}
+Node *newOp(char op, Node *l, Node *r) {
+    Node *n = malloc(sizeof(Node));
+    n->op = op; n->val = NULL;
+    n->left = l; n->right = r;
+    return n;
+}
+void printAST(Node *n, int d) {
+    if (!n) return;
+    for (int i = 0; i < d; i++) printf("  ");
+    if (n->op) printf("[%c]\n", n->op);
+    else       printf("%s\n", n->val);
+    printAST(n->left,  d+1);
+    printAST(n->right, d+1);
+}
+%}
+
+%union { int ival; char *sval; struct Node *node; }
+%token <ival> NUM
+%token <sval> ID
+%token PLUS MINUS MULT DIV LPAREN RPAREN
+%left PLUS MINUS
+%left MULT DIV
+%type <node> expr
+
+%%
+
+start : expr        { printf("AST:\n"); printAST($1, 0); }
+      ;
+
+expr  : expr PLUS  expr  { $$ = newOp('+', $1, $3); }
+      | expr MINUS expr  { $$ = newOp('-', $1, $3); }
+      | expr MULT  expr  { $$ = newOp('*', $1, $3); }
+      | expr DIV   expr  { $$ = newOp('/', $1, $3); }
+      | LPAREN expr RPAREN { $$ = $2; }
+      | NUM                { $$ = newNum($1); }
+      | ID                 { $$ = newId($1); }
+      ;
+
+%%
+
+void yyerror(const char *s) { printf("Error: %s\n", s); }
+
+int main() {
+    printf("Enter expression to generate AST:\n");
+    yyparse();
+    return 0;
+}
+
+/* Compile:
+   yacc -d ex8.y
+   lex ex8.l
+   gcc lex.yy.c y.tab.c -o ex8 -ll
+   echo "a + b * 3" | ./ex8
+*/
+
+OUTPUT:
+
+Enter expression to generate AST:
+a + b * 3
+
+AST:
+[+]
+  a
+  [*]
+    b
+    3

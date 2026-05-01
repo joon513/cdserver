@@ -1,0 +1,15 @@
+CS26321 COMPILER DESIGN LABORATORY - EXPERIMENT LIST
+=====================================================
+
+EX1  - Develop A Simple C Program To Demonstrate A Basic String Operations
+EX2  - Develop A C Program To Analyser A Given C Code Snippet And Recognize Different Tokens, Including Keyword, Identifiers, Operator, Delimiter And Special Symbols
+EX3  - Write A LEX Program To Recognize Valid Arithmetic Expressions. Identifiers In The Expression Could Be Only Integers And Operators Could Be + And *. Count The Identifiers And Operators Present And Print Them Separately.
+EX4  - Write A LEX Program To Eliminate Comment Lines In A C Program And Copy The Resulting Program Into A Separate File.
+EX5  - Write A YACC Program To Recognize All Strings For Which Starts With N Number Of "a" Followed By N Number Of "b".
+EX6  - Write A YACC Program To Recognize Valid Identifiers, Operators And Keywords In The Given Text (C Program) File.
+EX7  - Implementation Of Calculator Using LEX And YACC.
+EX8  - Convert The BNF Rules Into YACC Form And Write Code To Generate Abstract Syntax Trees.
+EX9  - Write A Scheme Expression That Evaluates The Polynomial. Write 5*(4.5-8.5)+77 As A Scheme Expression, And Find Its Value. Define A Function Middle That Takes Five Numbers As Argument And Returns The Middle Of The Five.
+EX10 - Intro To Flex And Bison: Modify The Scanner And Parser So That Terminating A Statement With ";b" Instead Of ";" Results In The Output Being Printed In Binary.
+EX11 - Write A Recursive Descent Parser For The CFG Language And Implement It Using LLVM.
+EX12 - Write A LR Parser For The CFG Language And Implement It In The Using LLVM.

@@ -1,0 +1,67 @@
+TITLE: WRITE A YACC PROGRAM TO RECOGNIZE ALL STRINGS FOR WHICH STARTS WITH N NUMBER OF "a" FOLLOWED BY N NUMBER OF "b".
+
+PROGRAM:
+
+/* ex5.l */
+%{
+#include "y.tab.h"
+%}
+%%
+"a"     { return A; }
+"b"     { return B; }
+"\n"    { return NL; }
+.       { return yytext[0]; }
+%%
+int yywrap() { return 1; }
+
+
+/* ex5.y */
+%{
+#include <stdio.h>
+void yyerror(const char *s);
+int yylex();
+%}
+
+%token A B NL
+
+%%
+
+start : S NL   { printf("Valid string: a^n b^n accepted\n"); }
+      ;
+
+S     : A S B  { }
+      |        { }
+      ;
+
+%%
+
+void yyerror(const char *s) {
+    printf("Invalid string: %s\n", s);
+}
+
+int main() {
+    printf("Enter string (a's followed by b's):\n");
+    yyparse();
+    return 0;
+}
+
+/* Compile:
+   yacc -d ex5.y
+   lex ex5.l
+   gcc lex.yy.c y.tab.c -o ex5 -ll
+   ./ex5
+*/
+
+OUTPUT:
+
+Enter string (a's followed by b's):
+aabb
+Valid string: a^n b^n accepted
+
+Enter string (a's followed by b's):
+aaabbb
+Valid string: a^n b^n accepted
+
+Enter string (a's followed by b's):
+aab
+Invalid string: syntax error

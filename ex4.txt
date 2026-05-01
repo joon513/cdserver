@@ -1,0 +1,61 @@
+TITLE: WRITE A LEX PROGRAM TO ELIMINATE COMMENT LINES IN A C PROGRAM AND COPY THE RESULTING PROGRAM INTO A SEPARATE FILE.
+
+PROGRAM:
+
+/* ex4.l */
+%{
+#include <stdio.h>
+FILE *out;
+%}
+
+%x COMMENT
+
+%%
+
+"/*"            { BEGIN(COMMENT); }
+<COMMENT>"*/"   { BEGIN(INITIAL); }
+<COMMENT>.      { }
+<COMMENT>\n     { }
+"//".*          { }
+.               { fprintf(out, "%s", yytext); }
+\n              { fprintf(out, "\n"); }
+
+%%
+
+int yywrap() { return 1; }
+
+int main() {
+    FILE *in = fopen("input.c", "r");
+    out = fopen("output.c", "w");
+    if (!in || !out) { printf("File error\n"); return 1; }
+    yyin = in;
+    yylex();
+    fclose(in);
+    fclose(out);
+    printf("Comments removed. Result saved to output.c\n");
+    return 0;
+}
+
+/* Compile:
+   flex ex4.l
+   gcc lex.yy.c -o ex4 -lfl
+   ./ex4
+*/
+
+OUTPUT:
+
+(input.c)
+/* This is a comment */
+int main() {
+    // single line comment
+    int a = 5; /* inline comment */
+    return 0;
+}
+
+(output.c after running)
+int main() {
+    int a = 5;
+    return 0;
+}
+
+Comments removed. Result saved to output.c

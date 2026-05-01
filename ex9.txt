@@ -1,0 +1,30 @@
+TITLE: WRITE A SCHEME EXPRESSION THAT EVALUATES THE POLYNOMIAL. WRITE 5*(4.5-8.5)+77 AS A SCHEME EXPRESSION, AND FIND ITS VALUE. DEFINE A FUNCTION MIDDLE THAT TAKES FIVE NUMBERS AS ARGUMENT AND RETURNS THE MIDDLE OF THE FIVE.
+
+PROGRAM:
+
+; 1. Evaluate 5*(4.5-8.5)+77
+(display "5*(4.5-8.5)+77 = ")
+(display (+ (* 5 (- 4.5 8.5)) 77))
+(newline)
+
+; 2. Function middle - returns the median of five numbers
+(define (middle a b c d e)
+  (let* ((lst (list a b c d e))
+         (sorted (sort lst <)))
+    (list-ref sorted 2)))
+
+(display "Middle of 1 5 3 2 4 = ")
+(display (middle 1 5 3 2 4))
+(newline)
+
+(display "Middle of 10 30 20 50 40 = ")
+(display (middle 10 30 20 50 40))
+(newline)
+
+; Run with: guile ex9.scm
+
+OUTPUT:
+
+5*(4.5-8.5)+77 = 57.0
+Middle of 1 5 3 2 4 = 3
+Middle of 10 30 20 50 40 = 30
